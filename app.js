@@ -1,6 +1,6 @@
 var quiz = [
   {
-    question: "Q1:Which keyword declares a variable whose value can be reassigned within its block scope?",
+    question: "Q1: Which keyword declares a variable whose value can be reassigned within its block scope?",
     opt1: "object",
     opt2: "let",
     opt3: "define",
@@ -24,7 +24,7 @@ var quiz = [
     ans: "===",
   },
   {
-    question: "Q4:How do you find the number of elements in an array arr?",
+    question: "Q4: How do you find the number of elements in an array arr?",
     opt1: "find()",
     opt2: "map()",
     opt3: "arr.length",
@@ -32,7 +32,7 @@ var quiz = [
     ans: "arr.length",
   },
   {
-    question: "Q5: How do you add an element to the end of an array",
+    question: "Q5: How do you add an element to the end of an array?",
     opt1: "pop",
     opt2: "shift",
     opt3: "push",
@@ -83,14 +83,60 @@ var quiz = [
 
 var index = 0;
 var score = 0;
+var quizWindow;
+
+function startQuiz() {
+  index = 0;
+  score = 0;
+
+  var currentUrl = window.location.href;
+  var folderPath = currentUrl.slice(0, currentUrl.lastIndexOf("/") + 1);
+
+  quizWindow = window.open();
+
+  var windowContent = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>JavaScript Quiz</title>
+      <link href="https://jsdelivr.net" rel="stylesheet">
+      <link href="https://googleapis.com" rel="stylesheet">
+      <link rel="stylesheet" href="${folderPath}style.css">
+    </head>
+    <body>
+      <header class="app-bar">
+        <div class="brand-box">
+          <span class="brand-badge">JS</span>
+          <span class="fw-bold">Quiz</span>
+        </div>
+        <div class="header-right">
+          <span class="nav-pill"></span>
+          <button class="swatch" title="Theme"></button>
+        </div>
+      </header>
+      <div class="container quiz-wrap">
+        <h1 class="quiz-title text-center">JavaScript Quiz</h1>
+        <div id="quizContainer" class="card quiz-card p-4"></div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  quizWindow.document.write(windowContent);
+  quizWindow.document.close();
+
+  renderQuiz();
+}
 
 function renderQuiz() {
-  var quizContainer = document.getElementById("quizContainer");
-  var selected = document.querySelector('input[name="option"]:checked');
+  var quizContainer = quizWindow.document.getElementById("quizContainer");
+  var selected = quizWindow.document.querySelector('input[name="option"]:checked');
 
   if (index > 0) {
     if (selected === null) {
-      alert("Please select an option first");
+      quizWindow.alert("Please select an option first");
       return;
     }
     if (selected.value === quiz[index - 1].ans) {
@@ -114,13 +160,13 @@ function renderQuiz() {
         <h2 class="mb-3">Your Score is : ${score} / ${quiz.length}</h2>
         <div class="ring" style="--p: ${percent}"><span>${percent}%</span></div>
         <p class="mt-3 mb-4">${message}</p>
-        <button class="btn btn-success w-100" onclick="restartQuiz()">Play again</button>
+        <button class="btn btn-success w-100 mb-2" onclick="window.opener.restartQuiz()">Play again</button>
+        <button class="btn btn-danger w-100" onclick="window.opener.finishQuiz()">Finish Quiz</button>
       </div>
     `;
     return;
   }
 
-  // show question
   var q = quiz[index];
   var barPercent = Math.round((index / quiz.length) * 100);
 
@@ -136,12 +182,11 @@ function renderQuiz() {
       <label class="option-card"><input type="radio" name="option" value="${q.opt3}"> ${q.opt3}</label>
       <label class="option-card"><input type="radio" name="option" value="${q.opt4}"> ${q.opt4}</label>
     </div>
-    <button id="next" class="btn btn-success w-100 mt-3" onclick="renderQuiz()">Next</button>
+    <button id="next" class="btn btn-success w-100 mt-3" onclick="window.opener.renderQuiz()">Next</button>
   `;
 
-  // last question: change Next to Submit
   if (index === quiz.length - 1) {
-    var nextBtn = document.getElementById("next");
+    var nextBtn = quizWindow.document.getElementById("next");
     nextBtn.innerHTML = "Submit";
     nextBtn.classList.add("btn-danger");
   }
@@ -155,4 +200,6 @@ function restartQuiz() {
   renderQuiz();
 }
 
-renderQuiz();
+function finishQuiz() {
+  quizWindow.close();
+}
